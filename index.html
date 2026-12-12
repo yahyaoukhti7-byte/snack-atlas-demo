@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snack Atlas</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101010;
+    color: white;
+}
+
+header {
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #191919;
+}
+
+.logo {
+    color: #ffb703;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background: linear-gradient(135deg, #302000, #101010);
+}
+
+.hero h1 {
+    font-size: clamp(35px, 7vw, 65px);
+    margin: 15px 0;
+}
+
+.hero span {
+    color: #ffb703;
+}
+
+button {
+    background: #ffb703;
+    color: #111;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #ffd166;
+}
+
+.categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 30px 10px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    padding: 20px 8%;
+}
+
+.card {
+    background: #1c1c1c;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid #333;
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.info {
+    padding: 20px;
+}
+
+.price {
+    color: #ffb703;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.cart {
+    background: #191919;
+    margin: 30px 8%;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #333;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #aaa;
+}
+
+.notice {
+    color: #aaa;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🍔 SNACK ATLAS</div>
+    <button onclick="location.href='#panier'">
+        🛒 Panier (<span id="count">0</span>)
+    </button>
+</header>
+
+<section class="hero">
+    <p>FRAIS • GOURMAND • SAVOUREUX</p>
+    <h1>Le goût qui fait <span>la différence.</span></h1>
+    <p>Découvrez nos spécialités préparées avec passion.</p>
+    <button onclick="location.href='#menu'">
+        Découvrir le menu
+    </button>
+</section>
+
+<div class="categories">
+    <button onclick="filterMenu('all')">Tout</button>
+    <button onclick="filterMenu('burger')">🍔 Burgers</button>
+    <button onclick="filterMenu('tacos')">🌯 Tacos</button>
+    <button onclick="filterMenu('pizza')">🍕 Pizzas</button>
+    <button onclick="filterMenu('drink')">🥤 Boissons</button>
+</div>
+
+<section class="menu" id="menu"></section>
+
+<section class="cart" id="panier">
+    <h2>🛒 Votre commande</h2>
+    <div id="cartItems">Votre panier est vide.</div>
+    <h2>Total : <span id="total">0</span> DH</h2>
+
+    <button onclick="order()">
+        Commander sur WhatsApp
+    </button>
+
+    <p class="notice">
+        Site de démonstration — aucune commande réelle.
+    </p>
+</section>
+
+<footer>
+    <h2>SNACK ATLAS</h2>
+    <p>Ouvert tous les jours de 11h à 23h</p>
+    <p>© 2026 Snack Atlas | Démonstration</p>
+</footer>
+
+<script>
+
+const products = [
+    {
+        id: 1,
+        name: "Classic Burger",
+        category: "burger",
+        price: 30,
+        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
+    },
+    {
+        id: 2,
+        name: "Double Cheese",
+        category: "burger",
+        price: 45,
+        image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=600"
+    },
+    {
+        id: 3,
+        name: "Tacos Poulet",
+        category: "tacos",
+        price: 35,
+        image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600"
+    },
+    {
+        id: 4,
+        name: "Pizza Margherita",
+        category: "pizza",
+        price: 40,
+        image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600"
+    },
+    {
+        id: 5,
+        name: "Pizza Pepperoni",
+        category: "pizza",
+        price: 55,
+        image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600"
+    },
+    {
+        id: 6,
+        name: "Boisson fraîche",
+        category: "drink",
+        price: 10,
+        image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600"
+    }
+];
+
+let cart = [];
+
+function filterMenu(category) {
+
+    const menu = document.getElementById("menu");
+
+    menu.innerHTML = "";
+
+    products
+        .filter(p => category === "all" || p.category === category)
+        .forEach(p => {
+
+            menu.innerHTML += `
+                <div class="card">
+                    <img src="${p.image}" alt="${p.name}">
+                    <div class="info">
+                        <h2>${p.name}</h2>
+                        <p class="price">${p.price} DH</p>
+                        <button onclick="addToCart(${p.id})">
+                            + Ajouter
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+}
+
+function addToCart(id) {
+
+    const product = products.find(p => p.id === id);
+
+    cart.push(product);
+
+    updateCart();
+}
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+
+    updateCart();
+}
+
+function updateCart() {
+
+    const container = document.getElementById("cartItems");
+
+    container.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach((p, index) => {
+
+        total += p.price;
+
+        container.innerHTML += `
+            <div class="cart-item">
+                <span>${p.name} - ${p.price} DH</span>
+                <button onclick="removeItem(${index})">✕</button>
+            </div>
+        `;
+    });
+
+    if (cart.length === 0) {
+        container.textContent = "Votre panier est vide.";
+    }
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("count").textContent = cart.length;
+}
+
+function order() {
+
+    if (cart.length === 0) {
+        alert("Votre panier est vide !");
+        return;
+    }
+
+    let message = "Bonjour, je souhaite commander :\n";
+
+    cart.forEach(p => {
+        message += "- " + p.name + " : " + p.price + " DH\n";
+    });
+
+    const total = cart.reduce((sum, p) => sum + p.price, 0);
+
+    message += "\nTotal : " + total + " DH";
+
+    alert("Aperçu de la commande :\n\n" + message);
+}
+
+filterMenu("all");
+
+</script>
+
+</body>
+</html>
